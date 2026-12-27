@@ -177,6 +177,20 @@ input:focus,textarea:focus{outline:2px solid var(--em);outline-offset:0}
 .kv:last-child{border-bottom:0}
 .kv b{font-variant-numeric:tabular-nums}
 hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
+/* notifications & reminders */
+.topactions{display:flex;gap:8px}
+.nstatus{display:flex;align-items:center;gap:8px;background:#0b1626;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;margin-bottom:10px}
+.nstatus .dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.nstatus.on .dot{background:var(--em);box-shadow:0 0 8px rgba(52,211,153,.7)}
+.nstatus.blocked .dot{background:var(--coral)}
+.nstatus b{font-weight:700}
+.rem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:8px 0}
+.rem label{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
+.rem input[type=time]{background:#0b1626;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:46px;width:128px;max-width:100%;color-scheme:dark}
+.rem input[type=checkbox]{width:22px;height:22px;accent-color:var(--em);flex:0 0 22px;margin:0}
+.rem input:disabled{opacity:.45}
+.note1{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.4}
+h3.sub2{font-size:14px;margin:0 0 6px;color:var(--text)}
 @media (max-width:350px){.clock b{font-size:22px}.badges{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -185,7 +199,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
 <div class="app">
   <div class="topbar">
     <div class="brand" id="brandLogo"><span>Smoke<b>Free</b></span></div>
-    <button class="iconbtn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+    <div class="topactions"><button class="iconbtn" id="bellBtn" aria-label="Notifications and reminders" title="Notifications &amp; reminders">🔔</button><button class="iconbtn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound">🔊</button></div>
   </div>
 
   <section class="why" id="whyBox" role="button" tabindex="0" aria-label="Edit my why">
@@ -278,6 +292,18 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
 
   <!-- INSTALL -->
   <main class="view" id="view-install">
+    <div class="card" id="notifCard">
+      <h2>🔔 Notifications &amp; Reminders</h2>
+      <div class="nstatus" id="notifStatus" role="status"><span class="dot"></span><span>Notifications: <b id="notifStatusTxt">Off</b></span></div>
+      <div class="row" style="margin-top:0"><button class="btn primary" id="notifEnableBtn" style="flex:1">🔔 Enable Notifications</button><button class="btn" id="notifTestBtn" style="flex:1">📨 Send Test Notification</button></div>
+      <p class="note1" id="notifNote">Browser notifications work while SmokeFree is open; for reliable background alerts when closed, use the Phone Calendar Reminders button right below.</p>
+      <hr class="sep">
+      <h3 class="sub2">📅 Daily Phone Calendar Reminders</h3>
+      <div class="rem"><label for="remMorning">🌅 Morning check-in</label><input type="time" id="remMorning" value="08:30" aria-label="Morning check-in time"></div>
+      <div class="rem"><label for="remEveningOn"><input type="checkbox" id="remEveningOn" checked> 🌙 Evening check-in</label><input type="time" id="remEvening" value="20:00" aria-label="Evening check-in time"></div>
+      <button class="btn primary block" id="icsBtn" style="margin-top:6px">📅 Add Daily Reminders to Phone Calendar (.ics)</button>
+      <p class="note1">Downloads <b>smokefree-reminders.ics</b>. Open it and save to Samsung Calendar or Google Calendar — your phone then reminds you every day, even when SmokeFree is closed. If you change a time, download it again.</p>
+    </div>
     <div class="card">
       <h2>Install / Save to Phone</h2>
       <p class="muted" style="margin-top:0">Download the full app as one file. It works completely offline, and your progress is saved on your phone.</p>
@@ -669,7 +695,7 @@ function tickSOS(){
   var left=Math.max(0, sos.end-Date.now());
   var sec=Math.ceil(left/1000); $('sosTimer').textContent=Math.floor(sec/60)+':'+pad(sec%60);
   $('sosProg').style.width=(left/sos.total*100)+'%';
-  if(left<=0 && sos.running){ sos.running=false; clearInterval(sos.tick); $('sosMsg').textContent='⏰ Time is up — cravings usually peak and fade within minutes. Tap “I Beat It!” if you made it!'; cheerSound(); }
+  if(left<=0 && sos.running){ sos.running=false; clearInterval(sos.tick); $('sosMsg').textContent='⏰ Time is up — cravings usually peak and fade within minutes. Tap “I Beat It!” if you made it!'; cheerSound(); notifySOSDone(); }
 }
 $('len3').addEventListener('click', function(){ setLen(3); });
 $('len5').addEventListener('click', function(){ setLen(5); });
@@ -783,6 +809,9 @@ function standaloneHtml(){
   clone.querySelectorAll('.overlay.show').forEach(function(o){ o.classList.remove('show'); });
   var sv=clone.querySelector('#sosView'); if(sv) sv.classList.remove('show');
   clone.querySelectorAll('#game .bubble').forEach(function(b){ b.parentNode.removeChild(b); });
+  var rm=clone.querySelector('#remMorning'); if(rm) rm.setAttribute('value','08:30');
+  var re=clone.querySelector('#remEvening'); if(re){ re.setAttribute('value','20:00'); re.removeAttribute('disabled'); }
+  var rc=clone.querySelector('#remEveningOn'); if(rc) rc.setAttribute('checked','');
   return '<!DOCTYPE html>\n'+clone.outerHTML;
 }
 $('downloadBtn').addEventListener('click', function(){
@@ -812,11 +841,170 @@ $('resetBtn').addEventListener('click', function(){ openModal('resetModal'); });
 $('resetCancel').addEventListener('click', function(){ closeModal('resetModal'); });
 $('resetConfirm').addEventListener('click', function(){ S=defaults(); save(); closeModal('resetModal'); renderAll(); showView('home'); toast('All data reset'); });
 
+
+/* ---------- NOTIFICATIONS & CALENDAR REMINDERS ---------- */
+var NKEY='smokefree.notify.v1', RKEY='smokefree.reminders.v1';
+var APP_URL='https://optimusgrok.github.io/smokefree/';
+function lsGet(k, d){ try{ var r=localStorage.getItem(k); return r?JSON.parse(r):d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function notifSupported(){ try{ return SF_HOSTED && ('Notification' in window); }catch(e){ return false; } }
+function notifPerm(){ if(!notifSupported()) return 'unsupported'; try{ return Notification.permission; }catch(e){ return 'unsupported'; } }
+function renderNotifStatus(){
+  var p=notifPerm(), txt, cls='';
+  if(p==='unsupported'){ txt=SF_HOSTED?'Not supported in this browser':'Not supported in this view'; }
+  else if(p==='granted'){ txt='Enabled'; cls='on'; }
+  else if(p==='denied'){ txt='Blocked in browser settings'; cls='blocked'; }
+  else { txt='Off'; }
+  $('notifStatusTxt').textContent=txt;
+  $('notifStatus').className='nstatus'+(cls?' '+cls:'');
+  var eb=$('notifEnableBtn');
+  eb.disabled=(p==='unsupported'||p==='granted'||p==='denied');
+  eb.textContent=p==='granted'?'✅ Notifications Enabled':(p==='denied'?'🔕 Blocked in browser settings':'🔔 Enable Notifications');
+  $('notifTestBtn').disabled=(p!=='granted');
+}
+function sendAppNotification(title, body, tag){
+  return new Promise(function(resolve){
+    try{
+      if(notifPerm()!=='granted'){ resolve(false); return; }
+      var icon=SF_HOSTED?'./icon-192.png':ICON_URI;
+      var opts={body:body, icon:icon, badge:icon, tag:tag||'smokefree'};
+      var fallback=function(){ try{ new Notification(title, {body:body, icon:icon, tag:tag||'smokefree'}); resolve(true); }catch(e){ resolve(false); } };
+      if(SF_HOSTED && 'serviceWorker' in navigator && navigator.serviceWorker.getRegistration){
+        navigator.serviceWorker.getRegistration().then(function(reg){
+          if(reg && (reg.active||reg.waiting||reg.installing)){ reg.showNotification(title, opts).then(function(){ resolve(true); }, fallback); }
+          else fallback();
+        }, fallback);
+      } else fallback();
+    }catch(e){ resolve(false); }
+  });
+}
+$('notifEnableBtn').addEventListener('click', function(){
+  if(!notifSupported()){ renderNotifStatus(); toast('Notifications are not supported in this view'); return; }
+  try{
+    var done=function(p){ renderNotifStatus(); if(p==='granted'){ toast('Notifications enabled 🔔'); sendAppNotification('SmokeFree notifications are on 🔔', 'You will get alerts for milestones, badges, Craving SOS and daily check-ins while SmokeFree is open.', 'smokefree-enabled'); } else if(p==='denied'){ toast('Notifications are blocked in browser settings'); } };
+    var r=Notification.requestPermission(done);
+    if(r && typeof r.then==='function') r.then(done, function(){ renderNotifStatus(); });
+  }catch(e){ renderNotifStatus(); }
+});
+$('notifTestBtn').addEventListener('click', function(){
+  sendAppNotification('SmokeFree test notification 🔔', 'Notifications are working. Keep going — every smoke-free moment counts!', 'smokefree-test').then(function(ok){
+    toast(ok?'Test notification sent 📨':'Could not send — check notification permission');
+  });
+});
+$('bellBtn').addEventListener('click', function(){
+  showView('install'); renderNotifStatus();
+  var c=$('notifCard'); try{ c.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ c.scrollIntoView(); }
+});
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) renderNotifStatus(); });
+
+/* reminder settings */
+function validTime(t, d){ return (typeof t==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t)) ? t : d; }
+function loadReminders(){
+  var r=lsGet(RKEY, {})||{};
+  return {morning:validTime(r.morning,'08:30'), evening:validTime(r.evening,'20:00'), eveningOn:(r.eveningOn===undefined?true:!!r.eveningOn)};
+}
+var R=loadReminders();
+function renderReminderInputs(){ $('remMorning').value=R.morning; $('remEvening').value=R.evening; $('remEveningOn').checked=R.eveningOn; $('remEvening').disabled=!R.eveningOn; }
+function saveReminders(){ lsSet(RKEY, R); }
+$('remMorning').addEventListener('change', function(){ R.morning=validTime(this.value,'08:30'); this.value=R.morning; saveReminders(); });
+$('remEvening').addEventListener('change', function(){ R.evening=validTime(this.value,'20:00'); this.value=R.evening; saveReminders(); });
+$('remEveningOn').addEventListener('change', function(){ R.eveningOn=this.checked; $('remEvening').disabled=!R.eveningOn; saveReminders(); });
+
+/* automatic notifications (deduped in localStorage) */
+function dayKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function notifyState(){
+  var n=lsGet(NKEY, null);
+  if(!n || typeof n!=='object') n={};
+  if(!Array.isArray(n.ms)) n.ms=null; if(!Array.isArray(n.badges)) n.badges=null;
+  if(!n.daily || typeof n.daily!=='object') n.daily={};
+  return n;
+}
+function unlockedMilestones(now){ var st=streakMs(now); return MS.filter(function(m){ return st>=m.ms; }).map(function(m){ return m.t; }); }
+function unlockedBadges(now){ return BADGES.filter(function(b){ return badgeVal(b, now)>=b.goal; }).map(function(b){ return b.id; }); }
+function checkAutoNotifications(){
+  try{
+    var now=Date.now(), n=notifyState(), changed=false, granted=(notifPerm()==='granted');
+    var ms=unlockedMilestones(now), bd=unlockedBadges(now);
+    if(n.ms===null){ n.ms=ms; changed=true; }
+    else {
+      // milestones follow the current streak: after a slip they lock again and can be celebrated again later
+      var keep=n.ms.filter(function(t){ return ms.indexOf(t)>=0; });
+      if(keep.length!==n.ms.length){ n.ms=keep; changed=true; }
+      MS.forEach(function(m){ if(ms.indexOf(m.t)>=0 && n.ms.indexOf(m.t)<0){ n.ms.push(m.t); changed=true;
+        if(granted) sendAppNotification('New Health Milestone unlocked! '+m.ic, m.t+' smoke-free: '+m.d, 'smokefree-milestone-'+m.t.replace(/\s+/g,'-')); } });
+    }
+    if(n.badges===null){ n.badges=bd; changed=true; }
+    else {
+      BADGES.forEach(function(b){ if(bd.indexOf(b.id)>=0 && n.badges.indexOf(b.id)<0){ n.badges.push(b.id); changed=true;
+        if(granted) sendAppNotification('New Streak Badge unlocked! 🏅', b.n+' — well done, keep it up!', 'smokefree-badge-'+b.id); } });
+    }
+    if(granted){
+      var d=new Date(now), today=dayKey(d), hm=pad(d.getHours())+':'+pad(d.getMinutes());
+      var list=[{k:'morning', t:R.morning, label:'Morning check-in'}];
+      if(R.eveningOn) list.push({k:'evening', t:R.evening, label:'Evening check-in'});
+      list.forEach(function(x){
+        if(hm>=x.t && n.daily[x.k]!==today){ n.daily[x.k]=today; changed=true;
+          sendAppNotification('SmokeFree '+x.label+' 💚', 'You have been smoke-free for '+fmtDH(streakMs(now))+'. Remember why: '+S.why, 'smokefree-daily-'+x.k); }
+      });
+    }
+    if(changed) lsSet(NKEY, n);
+  }catch(e){}
+}
+function notifySOSDone(){
+  try{ if(notifPerm()==='granted') sendAppNotification('You beat the craving!', 'Your Craving SOS timer is done — tap I Beat It to log it.', 'smokefree-sos'); }catch(e){}
+}
+
+/* .ics export (RFC 5545) */
+function icsEsc(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function icsFold(line){
+  // fold at 75 octets (UTF-8), continuation lines start with a space
+  var enc=new TextEncoder(), out=[], cur='', len=0, limit=75;
+  for(var ch of line){ var b=enc.encode(ch).length; if(len+b>limit){ out.push(cur); cur=' '+ch; len=1+b; } else { cur+=ch; len+=b; } }
+  out.push(cur); return out.join('\r\n');
+}
+function icsStampUTC(d){ return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+'Z'; }
+function icsLocalStart(time, now){
+  var p=time.split(':'), h=+p[0], m=+p[1];
+  var d=new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+  if(d.getTime()<=now.getTime()) d=new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, h, m, 0, 0);
+  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+}
+function buildICS(){
+  var now=new Date(), stamp=icsStampUTC(now), why=String(S.why||DEFAULT_WHY);
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SmokeFree//Quit Smoking Reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  var items=[{k:'morning', t:R.morning, sum:'SmokeFree Morning Check-In', msg:'Good morning! Check in with SmokeFree and see your smoke-free time and savings grow.'}];
+  if(R.eveningOn) items.push({k:'evening', t:R.evening, sum:'SmokeFree Evening Check-In', msg:'Evening check-in: look back on your smoke-free day with SmokeFree.'});
+  items.forEach(function(it){
+    var desc=it.msg+'\n\nMy Why: '+why+'\n\nOpen SmokeFree: '+APP_URL;
+    lines.push('BEGIN:VEVENT',
+      'UID:smokefree-'+it.k+'-reminder@optimusgrok.github.io',
+      'DTSTAMP:'+stamp,
+      'DTSTART:'+icsLocalStart(it.t, now),
+      'DURATION:PT15M',
+      'RRULE:FREQ=DAILY',
+      'SUMMARY:'+icsEsc(it.sum),
+      'DESCRIPTION:'+icsEsc(desc),
+      'URL:'+APP_URL,
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(it.sum),'TRIGGER:PT0M','END:VALARM',
+      'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.map(icsFold).join('\r\n')+'\r\n';
+}
+$('icsBtn').addEventListener('click', function(){
+  try{
+    R.morning=validTime($('remMorning').value,'08:30'); R.evening=validTime($('remEvening').value,'20:00'); R.eveningOn=$('remEveningOn').checked; saveReminders();
+    downloadBlob(new Blob([buildICS()],{type:'text/calendar;charset=utf-8'}), 'smokefree-reminders.ics');
+    toast('Downloading smokefree-reminders.ics…');
+  }catch(e){ toast('Could not create the calendar file here'); }
+});
+
 /* ---------- boot ---------- */
 renderAll();
-setInterval(function(){ var now=Date.now(); renderHome(now); if($('view-health').classList.contains('active')) renderHealth(now); if($('view-badges').classList.contains('active')) renderBadges(now); }, 1000);
-document.addEventListener('visibilitychange', function(){ if(!document.hidden) renderAll(); });
-window.SmokeFree={ getState:function(){ return JSON.parse(JSON.stringify(S)); }, standaloneHtml:standaloneHtml };
+renderReminderInputs(); renderNotifStatus(); checkAutoNotifications();
+setInterval(function(){ var now=Date.now(); renderHome(now); if($('view-health').classList.contains('active')) renderHealth(now); if($('view-badges').classList.contains('active')) renderBadges(now); checkAutoNotifications(); }, 1000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ renderAll(); renderNotifStatus(); checkAutoNotifications(); } });
+window.SmokeFree={ getState:function(){ return JSON.parse(JSON.stringify(S)); }, standaloneHtml:standaloneHtml, buildICS:buildICS, sendAppNotification:sendAppNotification, getReminders:function(){ return JSON.parse(JSON.stringify(R)); } };
 })();
 </script>
 </body>
