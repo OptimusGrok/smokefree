@@ -191,6 +191,13 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
 .rem input:disabled{opacity:.45}
 .note1{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.4}
 h3.sub2{font-size:14px;margin:0 0 6px;color:var(--text)}
+/* daily motivation */
+.motiv{background:linear-gradient(135deg,rgba(52,211,153,.14),rgba(251,191,36,.06));border-color:rgba(110,231,183,.32);padding:12px 14px}
+.motiv .mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.motiv .mt{font-size:13px;font-weight:800;color:var(--mint);letter-spacing:.3px}
+.motiv .next{min-height:36px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;background:var(--card2);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+.motiv .mq{font-size:15px;line-height:1.45;font-weight:600;overflow-wrap:anywhere;min-height:44px}
+.soscheer{margin:10px 4px 0;text-align:center;font-size:14px;line-height:1.4;color:var(--mint);font-weight:600;overflow-wrap:anywhere}
 @media (max-width:350px){.clock b{font-size:22px}.badges{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -232,6 +239,11 @@ h3.sub2{font-size:14px;margin:0 0 6px;color:var(--text)}
     </div>
 
     <button class="sos" id="sosBtn">🆘 Craving SOS<small>Tap for a 3–5 min breathing &amp; bubble break</small></button>
+
+    <div class="card motiv" id="motivCard">
+      <div class="mh"><span class="mt">For Joanne 💚</span><button class="next" id="motivNext" aria-label="Show next motivational note">Next note ›</button></div>
+      <div class="mq" id="motivText" aria-live="polite"></div>
+    </div>
 
     <div class="card goal">
       <h2>What that buys you <button class="btn small" id="goalEditBtn" style="min-height:44px;padding:6px 14px">Edit</button></h2>
@@ -388,6 +400,7 @@ h3.sub2{font-size:14px;margin:0 0 6px;color:var(--text)}
       <div class="timer" id="sosTimer">5:00</div>
     </div>
     <div class="tprog"><i id="sosProg"></i></div>
+    <div class="soscheer" id="sosCheer">Breathe through it, Joanne — cravings pass in minutes. You're doing this for Logan.</div>
     <div class="breath">
       <div class="bwrap"><div class="bring"></div><div class="bcircle" id="bcircle"></div><div class="bphase" id="bphase">Inhale</div></div>
       <div class="bprompt" id="bprompt">Inhale 4s</div>
@@ -415,19 +428,22 @@ h3.sub2{font-size:14px;margin:0 0 6px;color:var(--text)}
 (function(){
 'use strict';
 var KEY='smokefree.v1';
-var DEFAULT_WHY='More energy, healthier lungs, and keeping my money in my pocket';
+var OLD_DEFAULT_WHY='More energy, healthier lungs, and keeping my money in my pocket';
+var DEFAULT_WHY='Quitting for Logan — healthier lungs, more energy, and more moments together';
+var OLD_DEFAULT_GOAL='New Game / Gear';
+var DEFAULT_GOAL='Treat for You & Logan';
 var MIN=60000, HOUR=3600000, DAY=86400000;
 var $=function(id){return document.getElementById(id);};
 
 function defaults(){
   var now=Date.now();
   return {v:1, why:DEFAULT_WHY, quitStart:now, createdAt:now, cigsPerDay:15, packSize:25, packPrice:45,
-    goalName:'New Game / Gear', goalPrice:120, crushed:0, triggers:[], slips:[],
+    goalName:DEFAULT_GOAL, goalPrice:120, crushed:0, triggers:[], slips:[],
     priorMs:0, priorSkipped:0, priorSaved:0, longestMs:0, sound:true, badgesSeen:[]};
 }
 var S=load();
 function load(){
-  try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); return sanitize(o);} }catch(e){}
+  try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); var st=sanitize(o); if(o && (o.why!==st.why || o.goalName!==st.goalName)) saveObj(st); return st;} }catch(e){}
   var d=defaults(); saveObj(d); return d;
 }
 function sanitize(o){
@@ -435,7 +451,10 @@ function sanitize(o){
   for(var k in d){ if(o[k]!==undefined && o[k]!==null) d[k]=o[k]; }
   ['quitStart','cigsPerDay','packSize','packPrice','goalPrice','crushed','priorMs','priorSkipped','priorSaved','longestMs','createdAt'].forEach(function(k){ d[k]=Number(d[k]); if(!isFinite(d[k])) d[k]=defaults()[k]; });
   if(!Array.isArray(d.triggers)) d.triggers=[]; if(!Array.isArray(d.slips)) d.slips=[]; if(!Array.isArray(d.badgesSeen)) d.badgesSeen=[];
-  d.why=String(d.why||DEFAULT_WHY); d.goalName=String(d.goalName||'New Game / Gear');
+  d.why=String(d.why||DEFAULT_WHY); d.goalName=String(d.goalName||DEFAULT_GOAL);
+  // migrate untouched old generic defaults; never touch a custom My Why or goal
+  if(d.why===OLD_DEFAULT_WHY) d.why=DEFAULT_WHY;
+  if(d.goalName===OLD_DEFAULT_GOAL) d.goalName=DEFAULT_GOAL;
   return d;
 }
 function saveObj(o){ try{ localStorage.setItem(KEY, JSON.stringify(o||S)); }catch(e){} }
@@ -887,7 +906,7 @@ $('notifEnableBtn').addEventListener('click', function(){
   }catch(e){ renderNotifStatus(); }
 });
 $('notifTestBtn').addEventListener('click', function(){
-  sendAppNotification('SmokeFree test notification 🔔', 'Notifications are working. Keep going — every smoke-free moment counts!', 'smokefree-test').then(function(ok){
+  sendAppNotification('Morning check-in, Joanne 💚', MOTIVATIONS[motivIndex()], 'smokefree-test').then(function(ok){
     toast(ok?'Test notification sent 📨':'Could not send — check notification permission');
   });
 });
@@ -944,7 +963,10 @@ function checkAutoNotifications(){
       if(R.eveningOn) list.push({k:'evening', t:R.evening, label:'Evening check-in'});
       list.forEach(function(x){
         if(hm>=x.t && n.daily[x.k]!==today){ n.daily[x.k]=today; changed=true;
-          sendAppNotification('SmokeFree '+x.label+' 💚', 'You have been smoke-free for '+fmtDH(streakMs(now))+'. Remember why: '+S.why, 'smokefree-daily-'+x.k); }
+          var title=(x.k==='morning'?'Morning':'Evening')+' check-in, Joanne 💚';
+          var body=(x.k==='morning') ? MOTIVATIONS[motivIndex()] : 'Another day stronger for you and Logan. Proud of you!';
+          body+=' Smoke-free for '+fmtDH(streakMs(now))+'.';
+          sendAppNotification(title, body, 'smokefree-daily-'+x.k); }
       });
     }
     if(changed) lsSet(NKEY, n);
@@ -972,8 +994,8 @@ function icsLocalStart(time, now){
 function buildICS(){
   var now=new Date(), stamp=icsStampUTC(now), why=String(S.why||DEFAULT_WHY);
   var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SmokeFree//Quit Smoking Reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
-  var items=[{k:'morning', t:R.morning, sum:'SmokeFree Morning Check-In', msg:'Good morning! Check in with SmokeFree and see your smoke-free time and savings grow.'}];
-  if(R.eveningOn) items.push({k:'evening', t:R.evening, sum:'SmokeFree Evening Check-In', msg:'Evening check-in: look back on your smoke-free day with SmokeFree.'});
+  var items=[{k:'morning', t:R.morning, sum:'SmokeFree for Joanne — Doing It for Logan 💚', msg:'Good morning, Joanne! Every smoke-free day is a gift to your health and to Logan. Take a breath, open SmokeFree, and see how far you have come — you are doing this for Logan, and you are doing brilliantly.'}];
+  if(R.eveningOn) items.push({k:'evening', t:R.evening, sum:'Evening Check-In, Joanne — Proud of You 💚', msg:'Another day stronger for you and Logan. Proud of you, Joanne! Look back on your smoke-free day and every craving you beat — Logan is lucky to have you.'});
   items.forEach(function(it){
     var desc=it.msg+'\n\nMy Why: '+why+'\n\nOpen SmokeFree: '+APP_URL;
     lines.push('BEGIN:VEVENT',
@@ -999,9 +1021,30 @@ $('icsBtn').addEventListener('click', function(){
   }catch(e){ toast('Could not create the calendar file here'); }
 });
 
+/* ---------- DAILY MOTIVATION (For Joanne) ---------- */
+var MOTIVATIONS=[
+  'Every smoke-free hour is a gift to your lungs, Joanne — and to all the days ahead with Logan.',
+  'Logan gets the healthiest, strongest version of you. That is worth every craving you ride out.',
+  'Cravings pass. The moments with Logan — the laughs, the hugs, the ordinary days — are what stay.',
+  'You are doing something hard, and you are doing it for someone you love. Be proud of that, Joanne.',
+  'More energy for park days, bedtime stories and everything in between. Logan will feel the difference.',
+  'Each craving you beat is proof of how strong you are. Logan is lucky to have you.',
+  'Breathe easy, Joanne. Every smoke-free day helps your body heal, one step at a time.',
+  'Being present for Logan starts with looking after yourself. You are doing both.',
+  'One day at a time is enough. Today, you are choosing Logan — and choosing yourself.',
+  'Think of Logan\u2019s smile the next time a craving shows up. You have got this, Joanne.',
+  'Another smoke-free day means more healthy years of watching Logan grow.',
+  'Progress, not perfection. Every step away from smoking counts for you and Logan.'
+];
+var motivOffset=0;
+function dayNumber(d){ return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000); }
+function motivIndex(){ return ((dayNumber(new Date())+motivOffset)%MOTIVATIONS.length+MOTIVATIONS.length)%MOTIVATIONS.length; }
+function renderMotivation(){ $('motivText').textContent=MOTIVATIONS[motivIndex()]; }
+$('motivNext').addEventListener('click', function(){ motivOffset++; renderMotivation(); });
+
 /* ---------- boot ---------- */
 renderAll();
-renderReminderInputs(); renderNotifStatus(); checkAutoNotifications();
+renderReminderInputs(); renderNotifStatus(); checkAutoNotifications(); renderMotivation();
 setInterval(function(){ var now=Date.now(); renderHome(now); if($('view-health').classList.contains('active')) renderHealth(now); if($('view-badges').classList.contains('active')) renderBadges(now); checkAutoNotifications(); }, 1000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden){ renderAll(); renderNotifStatus(); checkAutoNotifications(); } });
 window.SmokeFree={ getState:function(){ return JSON.parse(JSON.stringify(S)); }, standaloneHtml:standaloneHtml, buildICS:buildICS, sendAppNotification:sendAppNotification, getReminders:function(){ return JSON.parse(JSON.stringify(R)); } };

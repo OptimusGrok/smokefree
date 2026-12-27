@@ -1,5 +1,5 @@
 // SmokeFree service worker: cache-first, same-origin only, so the installed app works fully offline.
-const CACHE = 'smokefree-v2';
+const CACHE = 'smokefree-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
