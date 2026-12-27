@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SmokeFree">
+<meta name="description" content="SmokeFree - quit smoking tracker that works offline.">
+<title>SmokeFree - Quit Smoking</title>
+<link rel="manifest" id="manifestLink" href="./manifest.webmanifest">
+<link rel="icon" id="faviconLink" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" id="appleIcon" href="./icon-192.png">
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0f1a2b; --card:#132033; --card2:#182a42; --line:#22344d;
+  --text:#e8eef7; --muted:#93a4bb; --em:#34d399; --em2:#10b981; --mint:#6ee7b7;
+  --coral:#fb7185; --amber:#fbbf24; --sky:#38bdf8;
+  --navh:68px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);overflow-x:hidden;max-width:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4;
+  background:radial-gradient(120% 60% at 50% -10%,#12332c 0%,#0b1220 55%) fixed;}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{max-width:520px;margin:0 auto;padding:calc(10px + var(--safe-t)) 14px calc(var(--navh) + var(--safe-b) + 22px);min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.2px;font-size:18px}
+.brand svg{width:26px;height:26px}
+.brand span b{color:var(--mint)}
+.iconbtn{min-width:44px;min-height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.why{background:linear-gradient(135deg,rgba(52,211,153,.16),rgba(56,189,248,.08));border:1px solid rgba(110,231,183,.35);border-radius:18px;padding:10px 14px;margin-bottom:10px;min-height:44px;position:relative}
+.why .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mint);font-weight:700;display:flex;justify-content:space-between}
+.why .lbl .edit{font-size:12px;letter-spacing:0;text-transform:none;color:var(--muted)}
+.why .txt{font-size:16px;font-weight:600;margin-top:3px;overflow-wrap:anywhere}
+.why textarea{width:100%;min-height:70px;background:#0b1626;border:1px solid var(--em);border-radius:12px;padding:10px;margin-top:6px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:8px}
+.btn{min-height:46px;padding:10px 16px;border-radius:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card2);border:1px solid var(--line);transition:transform .12s ease,filter .12s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--em),var(--em2));color:#04231a;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.danger{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.45);color:#fecdd3}
+.btn.block{width:100%}
+.btn.small{min-height:44px;padding:8px 12px;font-size:14px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--mint);letter-spacing:.3px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 .sub{font-size:12px;color:var(--muted);font-weight:500}
+.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.clock div{background:#0b1626;border:1px solid var(--line);border-radius:14px;text-align:center;padding:8px 2px}
+.clock b{display:block;font-size:28px;font-variant-numeric:tabular-nums;font-weight:800;color:#fff;line-height:1.1}
+.clock small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.since{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat{background:#0b1626;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.stat b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat.money b{color:var(--mint)}
+.stat.skip b{color:var(--sky)}
+.stat.crush b{color:var(--coral)}
+.stat.life b{color:var(--amber)}
+.goal .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.goal .gname{font-weight:700;overflow-wrap:anywhere}
+.goal .gpct{color:var(--mint);font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:#0b1626;border-radius:99px;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--em2),var(--mint));border-radius:99px;transition:width .6s ease}
+.gbar{font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between}
+.sos{width:100%;min-height:76px;border-radius:24px;margin:4px 0 12px;background:linear-gradient(135deg,#fb7185,#f97316);color:#fff;font-weight:900;font-size:22px;letter-spacing:.3px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(251,113,133,.35),0 0 0 0 rgba(251,113,133,.5);animation:pulse 2.4s ease-in-out infinite;position:relative}
+.sos small{font-weight:600;font-size:13px;opacity:.92}
+@keyframes pulse{0%,100%{box-shadow:0 10px 30px rgba(251,113,133,.35),0 0 0 0 rgba(251,113,133,.45)}50%{box-shadow:0 10px 30px rgba(251,113,133,.35),0 0 0 12px rgba(251,113,133,0)}}
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(11,18,32,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.bottom .inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--navh)}
+nav.bottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:11px;font-weight:600;min-height:44px;position:relative}
+nav.bottom button .ic{font-size:21px;line-height:1}
+nav.bottom button.on{color:var(--mint)}
+nav.bottom button.on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--mint)}
+/* milestones */
+.ms{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ms:last-child{border-bottom:0}
+.ms .dot{flex:0 0 40px;height:40px;border-radius:50%;background:#0b1626;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px}
+.ms.done .dot{background:rgba(52,211,153,.18);border-color:var(--em)}
+.ms .body{flex:1;min-width:0}
+.ms .t{font-weight:700;font-size:14px}
+.ms .d{font-size:13px;color:var(--muted)}
+.ms .p{font-size:12px;margin-top:4px;display:flex;justify-content:between;justify-content:space-between;color:var(--muted)}
+.ms .p b{color:var(--mint)}
+.ms .bar{height:8px;margin-top:4px}
+/* triggers */
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{min-height:52px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .1s}
+.chip:active{transform:scale(.95)}
+.chip.flash{background:rgba(52,211,153,.25);border-color:var(--em)}
+.chip span{font-size:20px}
+.custom{display:flex;gap:8px;margin-top:8px}
+input[type=text],input[type=number],input[type=datetime-local],textarea{background:#0b1626;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%;min-width:0;color-scheme:dark}
+input:focus,textarea:focus{outline:2px solid var(--em);outline-offset:0}
+.hb{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.hb .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .track{height:14px;background:#0b1626;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.hb .track i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#6ee7b7);border-radius:99px;transition:width .5s}
+.hb .c{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist li:last-child{border-bottom:0}
+.hist li time{color:var(--muted);font-size:12px;white-space:nowrap}
+.hist li .x{min-width:44px;min-height:32px;color:var(--muted);font-size:16px}
+.empty{color:var(--muted);font-size:14px;padding:6px 0}
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badge{background:#0b1626;border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;min-width:0}
+.badge .medal{width:54px;height:54px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:#16243a;border:2px solid #2a3d59;filter:grayscale(1);opacity:.55}
+.badge.on .medal{filter:none;opacity:1;background:radial-gradient(circle at 35% 30%,#6ee7b7,#059669);border-color:#a7f3d0;box-shadow:0 0 16px rgba(52,211,153,.45)}
+.badge.next{border-color:rgba(251,191,36,.55)}
+.badge .bn{font-size:12px;font-weight:700;line-height:1.2}
+.badge .bp{font-size:11px;color:var(--muted);margin-top:3px}
+.badge .bar{height:6px;margin-top:5px}
+.badge.next .bp{color:var(--amber)}
+/* install */
+.steps{margin:6px 0 0;padding-left:22px}
+.steps li{margin:6px 0;font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1;min-height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px}
+.tabs button.on{background:rgba(52,211,153,.18);border-color:var(--em);color:var(--mint)}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(3,8,16,.72);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.modal{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + var(--safe-b));animation:up .25s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 10px;font-size:19px}
+.modal label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.field2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field2>div{min-width:0}
+/* SOS full screen */
+.sosview{position:fixed;inset:0;z-index:50;background:radial-gradient(100% 50% at 50% 0%,#1a2b3f 0%,#0b1220 60%);display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.sosview.show{display:flex}
+.sosinner{max-width:520px;width:100%;margin:0 auto;padding:calc(10px + var(--safe-t)) 14px calc(20px + var(--safe-b));display:flex;flex-direction:column;gap:10px}
+.soshead{display:flex;align-items:center;justify-content:space-between}
+.soshead h2{margin:0;font-size:20px}
+.timerbox{display:flex;align-items:center;gap:10px}
+.seg{display:flex;background:#0b1626;border:1px solid var(--line);border-radius:14px;padding:3px}
+.seg button{min-height:44px;min-width:70px;border-radius:11px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--em);color:#04231a}
+.timer{flex:1;text-align:right;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.tprog{height:6px;background:#0b1626;border-radius:99px;overflow:hidden}
+.tprog i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--amber));width:100%;transition:width 1s linear}
+.breath{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+.bwrap{position:relative;width:170px;height:170px;display:flex;align-items:center;justify-content:center}
+.bring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(110,231,183,.35)}
+.bcircle{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a7f3d0,#10b981 70%);box-shadow:0 0 40px rgba(52,211,153,.5);transform:scale(1);transition:transform 4s ease-in-out}
+.bcircle.big{transform:scale(2)}
+.bphase{position:absolute;font-weight:800;color:#04231a;font-size:14px;text-align:center;pointer-events:none}
+.bprompt{margin-top:6px;font-weight:700;font-size:17px;color:var(--mint)}
+.bcount{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.game{position:relative;height:250px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#0d2233,#0a1a2a 60%,#0b2a2a);touch-action:manipulation}
+.game .gh{position:absolute;top:8px;left:12px;right:12px;display:flex;justify-content:space-between;font-size:13px;font-weight:700;z-index:3;pointer-events:none}
+.game .gh span{background:rgba(11,18,32,.6);padding:3px 8px;border-radius:8px}
+.bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75),rgba(167,243,208,.55) 30%,rgba(56,189,248,.38) 70%,rgba(255,255,255,.25));border:2px solid rgba(255,255,255,.7);box-shadow:inset -4px -6px 10px rgba(255,255,255,.12);will-change:transform}
+.bubble.pop{animation:pop .22s ease-out forwards;pointer-events:none}
+@keyframes pop{to{transform:scale(1.6);opacity:0}}
+.beat{min-height:60px;border-radius:18px;background:linear-gradient(135deg,var(--em),var(--em2));color:#04231a;font-weight:900;font-size:19px;width:100%}
+.sosactions{display:flex;gap:8px}
+.sosactions .btn{flex:1}
+.tagbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.tagbox .chips{grid-template-columns:repeat(3,1fr)}
+.toast{position:fixed;left:50%;bottom:calc(var(--navh) + var(--safe-b) + 14px);transform:translate(-50%,20px);background:#e8eef7;color:#0b1220;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:all .25s;z-index:90;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:95}
+.muted{color:var(--muted);font-size:13px}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;gap:8px}
+.kv:last-child{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums}
+hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
+@media (max-width:350px){.clock b{font-size:22px}.badges{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand" id="brandLogo"><span>Smoke<b>Free</b></span></div>
+    <button class="iconbtn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+  </div>
+
+  <section class="why" id="whyBox" role="button" tabindex="0" aria-label="Edit my why">
+    <div class="lbl"><span>My why</span><span class="edit" id="whyEditHint">tap to edit ✏️</span></div>
+    <div class="txt" id="whyText"></div>
+    <div id="whyEditor" hidden>
+      <textarea id="whyInput" maxlength="200" aria-label="My reason for quitting"></textarea>
+      <div class="row"><button class="btn primary small" id="whySave">Save</button><button class="btn small ghost" id="whyCancel">Cancel</button></div>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <main class="view active" id="view-home">
+    <div class="card">
+      <h2>Smoke-free for <span class="sub" id="streakLabel">current streak</span></h2>
+      <div class="clock" aria-live="off">
+        <div><b id="cD">0</b><small>Days</small></div>
+        <div><b id="cH">00</b><small>Hours</small></div>
+        <div><b id="cM">00</b><small>Minutes</small></div>
+        <div><b id="cS">00</b><small>Seconds</small></div>
+      </div>
+      <div class="since" id="sinceTxt"></div>
+      <div class="stats">
+        <div class="stat skip"><small>Cigarettes skipped</small><b id="skipNow">0</b></div>
+        <div class="stat money"><small>Money saved (AUD)</small><b id="moneyNow">$0.00</b></div>
+        <div class="stat crush"><small>Cravings crushed</small><b id="crushNow">0</b></div>
+        <div class="stat life"><small>Lifetime smoke-free</small><b id="lifeNow">0d 0h</b></div>
+      </div>
+      <div class="row"><button class="btn block" id="settingsBtn">⚙️ Set my quit date / settings</button></div>
+    </div>
+
+    <button class="sos" id="sosBtn">🆘 Craving SOS<small>Tap for a 3–5 min breathing &amp; bubble break</small></button>
+
+    <div class="card goal">
+      <h2>What that buys you <button class="btn small" id="goalEditBtn" style="min-height:44px;padding:6px 14px">Edit</button></h2>
+      <div class="gh"><span class="gname" id="goalName"></span><span class="gpct" id="goalPct">0%</span></div>
+      <div class="bar"><i id="goalBar"></i></div>
+      <div class="gbar"><span id="goalSaved"></span><span id="goalTarget"></span></div>
+    </div>
+
+    <div class="card">
+      <h2>Lifetime totals <span class="sub">never reset by a slip</span></h2>
+      <div class="kv"><span>Smoke-free time</span><b id="ltTime">0d 0h</b></div>
+      <div class="kv"><span>Cigarettes skipped</span><b id="ltSkip">0</b></div>
+      <div class="kv"><span>Money saved</span><b id="ltMoney">$0.00</b></div>
+      <div class="kv"><span>Longest streak</span><b id="ltLong">0d 0h</b></div>
+      <div class="kv"><span>Slips logged</span><b id="ltSlips">0</b></div>
+    </div>
+  </main>
+
+  <!-- HEALTH -->
+  <main class="view" id="view-health">
+    <div class="card">
+      <h2>Health recovery <span class="sub" id="healthSummary"></span></h2>
+      <p class="muted" style="margin:0 0 4px">Based on your current smoke-free streak. Your body starts healing within minutes.</p>
+      <div id="msList"></div>
+    </div>
+  </main>
+
+  <!-- TRIGGERS -->
+  <main class="view" id="view-triggers">
+    <div class="card">
+      <h2>Log a trigger or mood</h2>
+      <div class="chips" id="trigChips"></div>
+      <div class="custom"><input type="text" id="customTrig" maxlength="30" placeholder="Custom trigger…"><button class="btn primary" id="customTrigBtn">Add</button></div>
+    </div>
+    <div class="card">
+      <h2>Most common triggers <span class="sub" id="trigTotal"></span></h2>
+      <div id="trigBars"></div>
+    </div>
+    <div class="card">
+      <h2>Recent history</h2>
+      <ul class="hist" id="trigHist"></ul>
+    </div>
+  </main>
+
+  <!-- BADGES -->
+  <main class="view" id="view-badges">
+    <div class="card">
+      <h2>Streak badges <span class="sub" id="badgeCount"></span></h2>
+      <div class="badges" id="badgeGrid"></div>
+    </div>
+    <div class="card">
+      <h2>No-guilt slip mode</h2>
+      <p class="muted" style="margin-top:0">A slip is information, not failure. Logging one restarts only your current streak timer. Your lifetime smoke-free time, cigarettes skipped, money saved and cravings crushed all stay.</p>
+      <button class="btn danger block" id="slipBtn">Had a slip</button>
+      <ul class="hist" id="slipHist" style="margin-top:8px"></ul>
+    </div>
+  </main>
+
+  <!-- INSTALL -->
+  <main class="view" id="view-install">
+    <div class="card">
+      <h2>Install / Save to Phone</h2>
+      <p class="muted" style="margin-top:0">Download the full app as one file. It works completely offline, and your progress is saved on your phone.</p>
+      <button class="btn primary block" id="downloadBtn">⬇️ Download Offline App (.html)</button>
+      <div class="row"><button class="btn block" id="installBtn" hidden>📲 Install app</button></div>
+    </div>
+    <div class="card">
+      <h2>Add to Home screen</h2>
+      <div class="tabs"><button id="tabAndroid" class="on">Android (Samsung Chrome)</button><button id="tabIOS">iPhone (Safari)</button></div>
+      <ol class="steps" id="stepsAndroid"><li>Open this page in <b>Chrome</b>, then tap the <b>⋮</b> menu (top right).</li><li>Tap <b>Add to Home screen</b> → <b>Install</b> (or <b>Add</b>). SmokeFree appears with its own icon and opens full-screen like a real app.</li></ol>
+      <ol class="steps" id="stepsIOS" hidden><li>Open this page in <b>Safari</b> and tap the <b>Share</b> button (square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b> → <b>Add</b>.</li></ol>
+      <p class="muted">Tip: if you downloaded the .html file, open it from <b>My Files → Downloads</b>. For the home-screen icon, use this online link in Chrome.</p>
+    </div>
+    <div class="card">
+      <h2>Backup your progress</h2>
+      <p class="muted" style="margin-top:0">Save a backup file before switching phones or clearing browser data.</p>
+      <div class="row" style="margin-top:0"><button class="btn" id="exportBtn" style="flex:1">⬆️ Export backup</button><button class="btn" id="importBtn" style="flex:1">⬇️ Import backup</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <hr class="sep">
+      <button class="btn danger block" id="resetBtn">Reset all data</button>
+    </div>
+  </main>
+</div>
+
+<nav class="bottom" aria-label="Main">
+  <div class="inner">
+    <button data-view="home" class="on"><span class="ic">🏠</span>Home</button>
+    <button data-view="health"><span class="ic">💚</span>Health</button>
+    <button data-view="triggers"><span class="ic">🎯</span>Triggers</button>
+    <button data-view="badges"><span class="ic">🏅</span>Badges</button>
+    <button data-view="install"><span class="ic">📲</span>Install</button>
+  </div>
+</nav>
+
+<!-- SETTINGS -->
+<div class="overlay" id="settingsModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h3 id="settingsTitle">Quit date &amp; settings</h3>
+    <label for="setQuit">My quit date &amp; time (starts current streak)</label>
+    <input type="datetime-local" id="setQuit">
+    <div class="field2">
+      <div><label for="setCigs">Cigarettes per day</label><input type="number" id="setCigs" min="1" max="200" step="1" inputmode="numeric"></div>
+      <div><label for="setPack">Cigarettes per pack</label><input type="number" id="setPack" min="1" max="100" step="1" inputmode="numeric"></div>
+    </div>
+    <label for="setPrice">Pack price (AUD)</label>
+    <input type="number" id="setPrice" min="0" max="500" step="0.01" inputmode="decimal">
+    <hr class="sep">
+    <div class="field2">
+      <div><label for="setGoalName">Savings goal</label><input type="text" id="setGoalName" maxlength="40"></div>
+      <div><label for="setGoalPrice">Goal price (AUD)</label><input type="number" id="setGoalPrice" min="1" step="0.01" inputmode="decimal"></div>
+    </div>
+    <div class="row"><button class="btn primary" id="settingsSave" style="flex:1">Save</button><button class="btn ghost" id="settingsCancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- SLIP -->
+<div class="overlay" id="slipModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="slipTitle">
+    <h3 id="slipTitle">Log a slip?</h3>
+    <p class="muted">This restarts your current streak from now. Everything else you've earned stays saved: <b id="slipKeep"></b></p>
+    <label for="slipNote">Optional note (what happened?)</label>
+    <input type="text" id="slipNote" maxlength="80" placeholder="e.g. stressful day at work">
+    <div class="row"><button class="btn danger" id="slipConfirm" style="flex:1">Yes, log slip &amp; restart streak</button><button class="btn ghost" id="slipCancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- RESET -->
+<div class="overlay" id="resetModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>Reset all data?</h3>
+    <p class="muted">This clears your quit date, triggers, badges, slips and cravings. Export a backup first if you want to keep them.</p>
+    <div class="row"><button class="btn danger" id="resetConfirm" style="flex:1">Reset everything</button><button class="btn ghost" id="resetCancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- SOS -->
+<div class="sosview" id="sosView" role="dialog" aria-modal="true" aria-label="Craving SOS">
+  <div class="sosinner">
+    <div class="soshead"><h2>🆘 Ride it out</h2><button class="iconbtn" id="sosClose" aria-label="Close SOS">✕</button></div>
+    <div class="timerbox">
+      <div class="seg"><button id="len3">3 min</button><button id="len5" class="on">5 min</button></div>
+      <div class="timer" id="sosTimer">5:00</div>
+    </div>
+    <div class="tprog"><i id="sosProg"></i></div>
+    <div class="breath">
+      <div class="bwrap"><div class="bring"></div><div class="bcircle" id="bcircle"></div><div class="bphase" id="bphase">Inhale</div></div>
+      <div class="bprompt" id="bprompt">Inhale 4s</div>
+      <div class="bcount" id="bcount">Box breathing · 4-4-4-4</div>
+    </div>
+    <div class="game" id="game">
+      <div class="gh"><span>🫧 Pop the Craving</span><span>Score: <b id="popScore">0</b></span></div>
+    </div>
+    <div class="tagbox" id="tagBox" hidden>
+      <div style="font-weight:800;margin-bottom:6px" id="tagTitle">🎉 Craving crushed! What triggered it? (optional)</div>
+      <div class="chips" id="sosChips"></div>
+      <div class="custom"><input type="text" id="sosCustomTrig" maxlength="30" placeholder="Custom trigger…"><button class="btn" id="sosCustomBtn">Add</button></div>
+      <div class="row"><button class="btn primary block" id="sosDone">Done</button></div>
+    </div>
+    <button class="beat" id="beatBtn">✅ I Beat It! (+1 Craving Crushed)</button>
+    <div class="sosactions"><button class="btn" id="sosSound">🔊 Sound on</button><button class="btn" id="sosRestart">↻ Restart timer</button></div>
+    <div class="muted" id="sosMsg" style="text-align:center"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+(function(){
+'use strict';
+var KEY='smokefree.v1';
+var DEFAULT_WHY='More energy, healthier lungs, and keeping my money in my pocket';
+var MIN=60000, HOUR=3600000, DAY=86400000;
+var $=function(id){return document.getElementById(id);};
+
+function defaults(){
+  var now=Date.now();
+  return {v:1, why:DEFAULT_WHY, quitStart:now, createdAt:now, cigsPerDay:15, packSize:25, packPrice:45,
+    goalName:'New Game / Gear', goalPrice:120, crushed:0, triggers:[], slips:[],
+    priorMs:0, priorSkipped:0, priorSaved:0, longestMs:0, sound:true, badgesSeen:[]};
+}
+var S=load();
+function load(){
+  try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); return sanitize(o);} }catch(e){}
+  var d=defaults(); saveObj(d); return d;
+}
+function sanitize(o){
+  var d=defaults(); if(!o||typeof o!=='object') return d;
+  for(var k in d){ if(o[k]!==undefined && o[k]!==null) d[k]=o[k]; }
+  ['quitStart','cigsPerDay','packSize','packPrice','goalPrice','crushed','priorMs','priorSkipped','priorSaved','longestMs','createdAt'].forEach(function(k){ d[k]=Number(d[k]); if(!isFinite(d[k])) d[k]=defaults()[k]; });
+  if(!Array.isArray(d.triggers)) d.triggers=[]; if(!Array.isArray(d.slips)) d.slips=[]; if(!Array.isArray(d.badgesSeen)) d.badgesSeen=[];
+  d.why=String(d.why||DEFAULT_WHY); d.goalName=String(d.goalName||'New Game / Gear');
+  return d;
+}
+function saveObj(o){ try{ localStorage.setItem(KEY, JSON.stringify(o||S)); }catch(e){} }
+function save(){ saveObj(S); }
+
+/* ---------- calculations ---------- */
+function streakMs(now){ return Math.max(0, now - S.quitStart); }
+function rate(){ return S.cigsPerDay / DAY; }            // cigarettes per ms
+function perCig(){ return S.packSize>0 ? S.packPrice / S.packSize : 0; }
+function streakSkipped(now){ return streakMs(now) * rate(); }
+function lifeMs(now){ return S.priorMs + streakMs(now); }
+function lifeSkipped(now){ return S.priorSkipped + streakSkipped(now); }
+function lifeSaved(now){ return S.priorSaved + streakSkipped(now) * perCig(); }
+function longest(now){ return Math.max(S.longestMs, streakMs(now)); }
+
+var aud=new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'});
+function money(n){ return aud.format(n||0); }
+function pad(n){ return (n<10?'0':'')+n; }
+function fmtDH(ms){ var d=Math.floor(ms/DAY), h=Math.floor(ms%DAY/HOUR); return d+'d '+h+'h'; }
+function fmtDur(ms){
+  if(ms<=0) return 'now';
+  var d=Math.floor(ms/DAY), h=Math.floor(ms%DAY/HOUR), m=Math.ceil(ms%HOUR/MIN);
+  if(m===60){h++;m=0;} if(h===24){d++;h=0;}
+  if(d>0) return d+'d '+h+'h left';
+  if(h>0) return h+'h '+m+'m left';
+  return m+'m left';
+}
+function fmtDate(ts){ try{ return new Date(ts).toLocaleString('en-AU',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return new Date(ts).toString(); } }
+function fmtShort(ts){ try{ return new Date(ts).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); }catch(e){ return new Date(ts).toString(); } }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+/* ---------- toast ---------- */
+var toastT;
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---------- audio ---------- */
+var AC=null;
+function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended'){ AC.resume().catch(function(){}); } return AC; }
+function popSound(){
+  if(!S.sound) return; var ac=audio(); if(!ac) return;
+  var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(520+Math.random()*260,t); o.frequency.exponentialRampToValueAtTime(1400+Math.random()*400,t+0.07);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35,t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.14);
+}
+function cheerSound(){
+  if(!S.sound) return; var ac=audio(); if(!ac) return;
+  [523.25,659.25,783.99,1046.5].forEach(function(f,i){ var t=ac.currentTime+i*0.11, o=ac.createOscillator(), g=ac.createGain();
+    o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.4); });
+}
+function updateSoundBtns(){ $('soundBtn').textContent=S.sound?'🔊':'🔇'; $('sosSound').textContent=S.sound?'🔊 Sound on':'🔇 Sound off'; }
+function toggleSound(){ S.sound=!S.sound; save(); updateSoundBtns(); if(S.sound) popSound(); }
+
+/* ---------- confetti ---------- */
+function burst(){
+  var c=$('confetti'), ctx=c.getContext('2d'); var W=c.width=window.innerWidth, H=c.height=window.innerHeight;
+  var cols=['#34d399','#6ee7b7','#fbbf24','#fb7185','#38bdf8','#ffffff']; var P=[];
+  for(var i=0;i<90;i++){ var a=Math.random()*Math.PI*2, sp=4+Math.random()*8; P.push({x:W/2,y:H*0.45,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4,r:3+Math.random()*5,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.3,life:1}); }
+  var start=performance.now();
+  function frame(t){ var el=(t-start)/1600; ctx.clearRect(0,0,W,H); if(el>=1){ return; }
+    P.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.18; p.vx*=0.99; p.rot+=p.vr; ctx.save(); ctx.globalAlpha=1-el; ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6); ctx.restore(); });
+    requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- WHY ---------- */
+function renderWhy(){ $('whyText').textContent='“'+S.why+'”'; }
+function openWhy(){ $('whyText').hidden=true; $('whyEditor').hidden=false; $('whyEditHint').hidden=true; $('whyInput').value=S.why; $('whyInput').focus(); }
+function closeWhy(){ $('whyText').hidden=false; $('whyEditor').hidden=true; $('whyEditHint').hidden=false; }
+$('whyBox').addEventListener('click', function(e){ if($('whyEditor').contains(e.target)) return; if(!$('whyEditor').hidden) return; openWhy(); });
+$('whyBox').addEventListener('keydown', function(e){ if((e.key==='Enter'||e.key===' ') && e.target===$('whyBox')){ e.preventDefault(); openWhy(); } });
+$('whySave').addEventListener('click', function(){ var v=$('whyInput').value.trim(); S.why=v||DEFAULT_WHY; save(); renderWhy(); closeWhy(); toast('Your why is saved 💚'); });
+$('whyCancel').addEventListener('click', closeWhy);
+
+/* ---------- NAV ---------- */
+function showView(v){
+  document.querySelectorAll('.view').forEach(function(el){ el.classList.toggle('active', el.id==='view-'+v); });
+  document.querySelectorAll('nav.bottom button').forEach(function(b){ b.classList.toggle('on', b.dataset.view===v); });
+  window.scrollTo(0,0); renderAll();
+}
+document.querySelectorAll('nav.bottom button').forEach(function(b){ b.addEventListener('click', function(){ showView(b.dataset.view); }); });
+
+/* ---------- HEALTH ---------- */
+var MS=[
+  {ms:20*MIN, t:'20 minutes', d:'Heart rate & blood pressure drop', ic:'❤️'},
+  {ms:12*HOUR, t:'12 hours', d:'Carbon monoxide returns to normal', ic:'🫁'},
+  {ms:48*HOUR, t:'48 hours', d:'Taste & smell start sharpening', ic:'👃'},
+  {ms:72*HOUR, t:'72 hours', d:'Breathing becomes easier', ic:'🌬️'},
+  {ms:14*DAY, t:'2 weeks', d:'Circulation & energy improve', ic:'⚡'},
+  {ms:30*DAY, t:'1 month', d:'Lung cilia begin recovering', ic:'🌱'},
+  {ms:91*DAY, t:'3 months', d:'Lung function boosts noticeably', ic:'💪'},
+  {ms:365*DAY, t:'1 year', d:'Heart disease risk drops by half', ic:'🏆'}
+];
+function renderHealth(now){
+  var st=streakMs(now), done=0;
+  $('msList').innerHTML=MS.map(function(m){
+    var p=Math.min(100, st/m.ms*100), ok=st>=m.ms; if(ok) done++;
+    return '<div class="ms'+(ok?' done':'')+'"><div class="dot">'+(ok?'✅':m.ic)+'</div><div class="body"><div class="t">'+m.t+'</div><div class="d">'+m.d+'</div>'+
+      '<div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div><div class="p"><b>'+(p<10&&p>0?p.toFixed(1):Math.floor(p))+'%</b><span>'+(ok?'Unlocked 🎉':fmtDur(m.ms-st))+'</span></div></div></div>';
+  }).join('');
+  $('healthSummary').textContent=done+' / '+MS.length+' unlocked';
+}
+
+/* ---------- BADGES ---------- */
+var BADGES=[
+  {id:'h1', n:'1 Hour', ic:'⏱️', kind:'streak', goal:HOUR},
+  {id:'h24', n:'24 Hours', ic:'🌅', kind:'streak', goal:DAY},
+  {id:'d3', n:'3 Days', ic:'🔥', kind:'streak', goal:3*DAY},
+  {id:'w1', n:'1 Week', ic:'📅', kind:'streak', goal:7*DAY},
+  {id:'m1', n:'1 Month', ic:'🌙', kind:'streak', goal:30*DAY},
+  {id:'s50', n:'50 Skipped', ic:'🚭', kind:'skipped', goal:50},
+  {id:'s100', n:'100 Skipped', ic:'🛡️', kind:'skipped', goal:100},
+  {id:'m100', n:'$100 Saved', ic:'💵', kind:'saved', goal:100},
+  {id:'m500', n:'$500 Saved', ic:'💰', kind:'saved', goal:500},
+  {id:'c5', n:'5 Cravings Crushed', ic:'👊', kind:'crushed', goal:5},
+  {id:'c25', n:'25 Cravings Crushed', ic:'🦸', kind:'crushed', goal:25}
+];
+function badgeVal(b, now){
+  if(b.kind==='streak') return longest(now);
+  if(b.kind==='skipped') return lifeSkipped(now);
+  if(b.kind==='saved') return lifeSaved(now);
+  return S.crushed;
+}
+function badgeProgText(b, v){
+  if(b.kind==='streak'){ var left=b.goal-v; return left<=0?'Unlocked':fmtDur(left); }
+  if(b.kind==='saved') return money(Math.min(v,b.goal))+' / '+money(b.goal);
+  return Math.floor(Math.min(v,b.goal))+' / '+b.goal;
+}
+function renderBadges(now){
+  var unlocked=0, nextId=null, bestLeft=Infinity;
+  var rows=BADGES.map(function(b){ var v=badgeVal(b,now), on=v>=b.goal; if(on) unlocked++; return {b:b,v:v,on:on,p:Math.min(1,v/b.goal)}; });
+  // next-up: the locked badge closest to completion
+  rows.forEach(function(r){ if(!r.on && (1-r.p)<bestLeft){ bestLeft=1-r.p; nextId=r.b.id; } });
+  $('badgeGrid').innerHTML=rows.map(function(r){
+    var cls='badge'+(r.on?' on':'')+(r.b.id===nextId?' next':'');
+    return '<div class="'+cls+'" data-badge="'+r.b.id+'"><div class="medal">'+r.b.ic+'</div><div class="bn">'+r.b.n+'</div><div class="bar"><i style="width:'+(r.p*100).toFixed(1)+'%"></i></div><div class="bp">'+(r.on?'Unlocked ✓':(r.b.id===nextId?'Next · ':'')+badgeProgText(r.b,r.v))+'</div></div>';
+  }).join('');
+  $('badgeCount').textContent=unlocked+' / '+BADGES.length+' unlocked';
+  // celebrate newly unlocked
+  var fresh=rows.filter(function(r){ return r.on && S.badgesSeen.indexOf(r.b.id)<0; });
+  if(fresh.length){ fresh.forEach(function(r){ S.badgesSeen.push(r.b.id); }); save(); if(S.badgesSeen.length>fresh.length || fresh.length<BADGES.length){ toast('🏅 Badge unlocked: '+fresh[0].b.n); burst(); cheerSound(); } }
+}
+
+/* ---------- TRIGGERS ---------- */
+var TRIG=[{n:'Coffee',ic:'☕'},{n:'Stress',ic:'😣'},{n:'After Meal',ic:'🍽️'},{n:'Driving',ic:'🚗'},{n:'Boredom',ic:'🥱'},{n:'Social',ic:'🍻'}];
+function chipHtml(){ return TRIG.map(function(t){ return '<button class="chip" data-trig="'+esc(t.n)+'"><span>'+t.ic+'</span>'+esc(t.n)+'</button>'; }).join(''); }
+$('trigChips').innerHTML=chipHtml(); $('sosChips').innerHTML=chipHtml();
+function logTrigger(name, btn){
+  name=String(name||'').trim().slice(0,30); if(!name) return false;
+  S.triggers.push({name:name, at:Date.now()}); if(S.triggers.length>500) S.triggers.shift(); save();
+  if(btn){ btn.classList.add('flash'); setTimeout(function(){ btn.classList.remove('flash'); },500); }
+  renderTriggers(); toast('Logged: '+name);
+  return true;
+}
+$('trigChips').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(b) logTrigger(b.dataset.trig,b); });
+$('customTrigBtn').addEventListener('click', function(){ if(logTrigger($('customTrig').value)) $('customTrig').value=''; });
+$('customTrig').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); $('customTrigBtn').click(); } });
+function renderTriggers(){
+  var counts={}, order=[];
+  S.triggers.forEach(function(t){ var k=t.name; var key=k.toLowerCase(); if(!counts[key]){ counts[key]={name:k,c:0}; order.push(key);} counts[key].c++; });
+  var arr=order.map(function(k){ return counts[k]; }).sort(function(a,b){ return b.c-a.c; });
+  var max=arr.length?arr[0].c:1;
+  $('trigTotal').textContent=S.triggers.length+' logged';
+  $('trigBars').innerHTML=arr.length?arr.map(function(a){ return '<div class="hb"><span class="n">'+esc(a.name)+'</span><div class="track"><i style="width:'+(a.c/max*100)+'%"></i></div><span class="c">'+a.c+'</span></div>'; }).join(''):'<div class="empty">No triggers logged yet. Tap a button above when you beat a craving.</div>';
+  var recent=S.triggers.slice(-10).reverse();
+  $('trigHist').innerHTML=recent.length?recent.map(function(t,i){ var idx=S.triggers.length-1-i; return '<li><span>'+esc(t.name)+'</span><span style="display:flex;align-items:center;gap:4px"><time>'+esc(fmtShort(t.at))+'</time><button class="x" data-del="'+idx+'" aria-label="Delete entry">✕</button></span></li>'; }).join(''):'<li class="empty">Nothing yet.</li>';
+}
+$('trigHist').addEventListener('click', function(e){ var b=e.target.closest('[data-del]'); if(!b) return; S.triggers.splice(Number(b.dataset.del),1); save(); renderTriggers(); });
+
+/* ---------- SLIPS ---------- */
+function renderSlips(){
+  var arr=S.slips.slice(-8).reverse();
+  $('slipHist').innerHTML=arr.length?arr.map(function(s){ return '<li><span>Slip'+(s.note?' · '+esc(s.note):'')+'<br><small class="muted">streak was '+fmtDH(s.streakMs||0)+'</small></span><time>'+esc(fmtShort(s.at))+'</time></li>'; }).join(''):'';
+}
+$('slipBtn').addEventListener('click', function(){
+  var now=Date.now();
+  $('slipKeep').textContent=fmtDH(lifeMs(now))+' smoke-free · '+Math.floor(lifeSkipped(now))+' skipped · '+money(lifeSaved(now))+' saved · '+S.crushed+' cravings crushed';
+  $('slipNote').value=''; openModal('slipModal');
+});
+$('slipConfirm').addEventListener('click', function(){
+  var now=Date.now(), st=streakMs(now);
+  S.longestMs=Math.max(S.longestMs, st);
+  S.priorMs+=st; S.priorSkipped+=streakSkipped(now); S.priorSaved+=streakSkipped(now)*perCig();
+  S.slips.push({at:now, note:$('slipNote').value.trim().slice(0,80), streakMs:st});
+  S.quitStart=now; save(); closeModal('slipModal'); renderAll();
+  toast('Slip logged. Your lifetime progress is safe 💚');
+});
+$('slipCancel').addEventListener('click', function(){ closeModal('slipModal'); });
+
+/* ---------- SETTINGS ---------- */
+function toLocalInput(ts){ var d=new Date(ts); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function openSettings(){
+  $('setQuit').value=toLocalInput(S.quitStart); $('setCigs').value=S.cigsPerDay; $('setPack').value=S.packSize; $('setPrice').value=S.packPrice;
+  $('setGoalName').value=S.goalName; $('setGoalPrice').value=S.goalPrice; openModal('settingsModal');
+}
+$('settingsBtn').addEventListener('click', openSettings);
+$('goalEditBtn').addEventListener('click', function(){ openSettings(); setTimeout(function(){ $('setGoalName').focus(); },250); });
+$('settingsCancel').addEventListener('click', function(){ closeModal('settingsModal'); });
+$('settingsSave').addEventListener('click', function(){
+  var q=$('setQuit').value; if(q){ var t=new Date(q).getTime(); if(isFinite(t)) S.quitStart=t; }
+  var c=parseFloat($('setCigs').value); if(isFinite(c)&&c>0) S.cigsPerDay=c;
+  var p=parseFloat($('setPack').value); if(isFinite(p)&&p>0) S.packSize=p;
+  var pr=parseFloat($('setPrice').value); if(isFinite(pr)&&pr>=0) S.packPrice=pr;
+  var gn=$('setGoalName').value.trim(); if(gn) S.goalName=gn.slice(0,40);
+  var gp=parseFloat($('setGoalPrice').value); if(isFinite(gp)&&gp>0) S.goalPrice=gp;
+  save(); closeModal('settingsModal'); renderAll(); toast('Settings saved');
+});
+
+/* ---------- MODALS ---------- */
+function openModal(id){ $(id).classList.add('show'); }
+function closeModal(id){ $(id).classList.remove('show'); }
+document.querySelectorAll('.overlay').forEach(function(o){ o.addEventListener('click', function(e){ if(e.target===o) o.classList.remove('show'); }); });
+
+/* ---------- HOME render ---------- */
+function renderHome(now){
+  var st=streakMs(now);
+  var d=Math.floor(st/DAY), h=Math.floor(st%DAY/HOUR), m=Math.floor(st%HOUR/MIN), s=Math.floor(st%MIN/1000);
+  $('cD').textContent=d; $('cH').textContent=pad(h); $('cM').textContent=pad(m); $('cS').textContent=pad(s);
+  $('sinceTxt').textContent=(S.quitStart>now?'Quit time is in the future: ':'Quit: ')+fmtDate(S.quitStart)+(S.slips.length?' · streak restarted after last slip':'');
+  var lskip=lifeSkipped(now), lsaved=lifeSaved(now);
+  $('skipNow').textContent=Math.floor(lskip).toLocaleString('en-AU');
+  $('moneyNow').textContent=money(lsaved);
+  $('crushNow').textContent=S.crushed;
+  $('lifeNow').textContent=fmtDH(lifeMs(now));
+  $('ltTime').textContent=fmtDH(lifeMs(now));
+  $('ltSkip').textContent=Math.floor(lskip).toLocaleString('en-AU');
+  $('ltMoney').textContent=money(lsaved);
+  $('ltLong').textContent=fmtDH(longest(now));
+  $('ltSlips').textContent=S.slips.length;
+  var pct=S.goalPrice>0?Math.min(100, lsaved/S.goalPrice*100):0;
+  $('goalName').textContent=S.goalName;
+  $('goalPct').textContent=(pct<10&&pct>0?pct.toFixed(1):Math.floor(pct))+'%';
+  $('goalBar').style.width=pct+'%';
+  $('goalSaved').textContent=money(lsaved)+' saved';
+  $('goalTarget').textContent=pct>=100?'Goal reached! 🎉':money(Math.max(0,S.goalPrice-lsaved))+' to go · '+money(S.goalPrice);
+}
+function renderAll(){ var now=Date.now(); renderWhy(); renderHome(now); renderHealth(now); renderBadges(now); renderTriggers(); renderSlips(); updateSoundBtns(); }
+
+/* ---------- SOS ---------- */
+var sos={len:5*MIN, end:0, total:5*MIN, running:false, tick:null, breathStart:0, breathRAF:null, bubbles:[], spawnT:null, gameRAF:null, score:0, beaten:false, lastPop:-1};
+var PHASES=[{n:'Inhale',scale:'big'},{n:'Hold',scale:'big'},{n:'Exhale',scale:'small'},{n:'Hold',scale:'small'}];
+function openSOS(){
+  sos.beaten=false; sos.score=0; $('popScore').textContent='0'; $('tagBox').hidden=true; $('beatBtn').hidden=false; $('sosMsg').textContent='';
+  $('sosView').classList.add('show'); document.body.style.overflow='hidden';
+  setLen(5); audio();
+  startBreathing(); startGame();
+}
+function closeSOS(){ $('sosView').classList.remove('show'); document.body.style.overflow=''; stopSOSTimers(); renderAll(); }
+function stopSOSTimers(){ sos.running=false; clearInterval(sos.tick); cancelAnimationFrame(sos.breathRAF); clearInterval(sos.spawnT); cancelAnimationFrame(sos.gameRAF); clearBubbles(); }
+function setLen(mins){
+  sos.len=mins*MIN; sos.total=sos.len; sos.end=Date.now()+sos.len; sos.running=true;
+  $('len3').classList.toggle('on', mins===3); $('len5').classList.toggle('on', mins===5);
+  clearInterval(sos.tick); sos.tick=setInterval(tickSOS, 250); tickSOS();
+}
+function tickSOS(){
+  var left=Math.max(0, sos.end-Date.now());
+  var sec=Math.ceil(left/1000); $('sosTimer').textContent=Math.floor(sec/60)+':'+pad(sec%60);
+  $('sosProg').style.width=(left/sos.total*100)+'%';
+  if(left<=0 && sos.running){ sos.running=false; clearInterval(sos.tick); $('sosMsg').textContent='⏰ Time is up — cravings usually peak and fade within minutes. Tap “I Beat It!” if you made it!'; cheerSound(); }
+}
+$('len3').addEventListener('click', function(){ setLen(3); });
+$('len5').addEventListener('click', function(){ setLen(5); });
+$('sosRestart').addEventListener('click', function(){ setLen(sos.len/MIN); $('sosMsg').textContent=''; });
+$('sosBtn').addEventListener('click', openSOS);
+$('sosClose').addEventListener('click', closeSOS);
+$('sosSound').addEventListener('click', toggleSound);
+$('soundBtn').addEventListener('click', toggleSound);
+
+function startBreathing(){
+  sos.breathStart=performance.now(); var lastPhase=-1;
+  cancelAnimationFrame(sos.breathRAF);
+  function step(t){
+    if(!$('sosView').classList.contains('show')) return;
+    var el=Math.max(0,t-sos.breathStart)/1000, cyc=Math.floor(el/16), ph=Math.floor((el%16)/4), inp=(el%4);
+    var P=PHASES[ph];
+    if(ph!==lastPhase){ lastPhase=ph; $('bcircle').classList.toggle('big', P.scale==='big'); }
+    $('bphase').textContent=P.n;
+    $('bprompt').textContent=P.n+' 4s';
+    $('bcount').textContent=(4-Math.floor(inp))+' · Box breathing · round '+(cyc+1);
+    sos.breathRAF=requestAnimationFrame(step);
+  }
+  sos.breathRAF=requestAnimationFrame(step);
+}
+
+/* bubble game */
+function clearBubbles(){ sos.bubbles.forEach(function(b){ if(b.el.parentNode) b.el.parentNode.removeChild(b.el); }); sos.bubbles=[]; }
+function spawnBubble(){
+  var g=$('game'), W=g.clientWidth, H=g.clientHeight; if(!W) return;
+  var size=Math.round(44+Math.random()*26);
+  var el=document.createElement('div'); el.className='bubble'; el.style.width=size+'px'; el.style.height=size+'px';
+  var b={el:el, size:size, x:Math.random()*(W-size), y:(sos.prefill ? Math.random()*(H-size) : H+size), vy:40+Math.random()*36, ph:Math.random()*6, amp:6+Math.random()*10, popped:false, base:Math.random()*(W-size)};
+  el.style.left='0px'; el.style.top='0px';
+  g.appendChild(el); sos.bubbles.push(b);
+}
+function popBubble(b){
+  if(b.popped) return; b.popped=true; sos.score++; $('popScore').textContent=sos.score; popSound();
+  b.el.classList.add('pop');
+  if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+  setTimeout(function(){ if(b.el.parentNode) b.el.parentNode.removeChild(b.el); var i=sos.bubbles.indexOf(b); if(i>=0) sos.bubbles.splice(i,1); },230);
+}
+function hitTest(cx, cy){
+  var g=$('game').getBoundingClientRect(); var x=cx-g.left, y=cy-g.top;
+  for(var i=sos.bubbles.length-1;i>=0;i--){ var b=sos.bubbles[i]; if(b.popped) continue;
+    var bx=b.cx+b.size/2, by=b.y+b.size/2; var dx=x-bx, dy=y-by; var r=b.size/2+8;
+    if(dx*dx+dy*dy<=r*r){ popBubble(b); return true; } }
+  return false;
+}
+$('game').addEventListener('pointerdown', function(e){ e.preventDefault(); hitTest(e.clientX,e.clientY); });
+function startGame(){
+  clearBubbles(); var last=performance.now();
+  clearInterval(sos.spawnT); sos.spawnT=setInterval(function(){ if(sos.bubbles.length<10) spawnBubble(); }, 650);
+  sos.prefill=true; for(var i=0;i<7;i++) spawnBubble(); sos.prefill=false;
+  cancelAnimationFrame(sos.gameRAF);
+  function step(t){
+    if(!$('sosView').classList.contains('show')) return;
+    var dt=Math.min(0.05,(t-last)/1000); last=t; var H=$('game').clientHeight;
+    sos.bubbles.forEach(function(b){ if(b.popped) return; b.y-=b.vy*dt; b.ph+=dt*2; b.cx=b.base+Math.sin(b.ph)*b.amp;
+      b.el.style.transform='translate('+b.cx.toFixed(1)+'px,'+b.y.toFixed(1)+'px)'; });
+    sos.bubbles=sos.bubbles.filter(function(b){ if(!b.popped && b.y < -b.size-10){ if(b.el.parentNode) b.el.parentNode.removeChild(b.el); return false; } return true; });
+    sos.gameRAF=requestAnimationFrame(step);
+  }
+  sos.gameRAF=requestAnimationFrame(step);
+}
+
+$('beatBtn').addEventListener('click', function(){
+  if(sos.beaten) return; sos.beaten=true;
+  S.crushed++; save(); burst(); cheerSound();
+  $('beatBtn').hidden=true; $('tagBox').hidden=false;
+  $('tagTitle').textContent='🎉 Craving crushed! ('+S.crushed+' total) What triggered it? (optional)';
+  $('sosMsg').textContent='';
+  renderAll();
+});
+$('sosChips').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(b && logTrigger(b.dataset.trig,b)){ setTimeout(closeSOS, 450); } });
+$('sosCustomBtn').addEventListener('click', function(){ if(logTrigger($('sosCustomTrig').value)){ $('sosCustomTrig').value=''; setTimeout(closeSOS, 450); } });
+$('sosDone').addEventListener('click', closeSOS);
+
+/* ---------- INSTALL / DOWNLOAD / BACKUP ---------- */
+var ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0b1220"/><circle cx="256" cy="256" r="200" fill="url(#g)"/><path d="M256 372c-70-10-112-58-112-124 0-40 20-78 52-100 6 44 24 70 60 92 36-22 54-48 60-92 32 22 52 60 52 100 0 66-42 114-112 124z" fill="#ecfdf5"/><path d="M256 372V214" stroke="#047857" stroke-width="14" stroke-linecap="round"/><path d="M256 300l-44-36M256 272l44-36" stroke="#047857" stroke-width="12" stroke-linecap="round"/></svg>';
+var ICON_URI='data:image/svg+xml,'+encodeURIComponent(ICON_SVG);
+$('brandLogo').insertAdjacentHTML('afterbegin', ICON_SVG);
+var SF_HOSTED=(location.protocol==='http:'||location.protocol==='https:');
+if(SF_HOSTED){
+  // served from the web: use the real PWA files next to this page
+  $('manifestLink').href='./manifest.webmanifest'; $('faviconLink').href='./icon-192.png'; $('appleIcon').href='./icon-192.png';
+}else{
+  // opened as a downloaded local file: build icons + manifest inline so it stays self-contained
+  $('faviconLink').href=ICON_URI; $('appleIcon').href=ICON_URI;
+  try{
+    var manifest={name:'SmokeFree', short_name:'SmokeFree', description:'Quit smoking tracker - works offline', start_url:location.href.split('#')[0], scope:location.href.split('#')[0].replace(/[^\/]*$/,''), display:'standalone', orientation:'portrait', background_color:'#0b1220', theme_color:'#0b1220',
+      icons:[{src:ICON_URI, sizes:'any', type:'image/svg+xml', purpose:'any'},{src:ICON_URI, sizes:'512x512', type:'image/svg+xml', purpose:'maskable'}]};
+    $('manifestLink').href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
+  }catch(e){}
+}
+if(SF_HOSTED && 'serviceWorker' in navigator){
+  window.addEventListener('load', function(){ try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){} });
+}
+
+function downloadBlob(blob, filename){
+  var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download=filename; a.rel='noopener'; a.style.display='none';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+}
+function standaloneHtml(){
+  var clone=document.documentElement.cloneNode(true);
+  // strip runtime-generated bits so the saved file starts fresh
+  // downloaded copy is a single self-contained file: drop links to the hosted PWA files
+  var ml=clone.querySelector('#manifestLink'); if(ml){ ml.removeAttribute('href'); ml.removeAttribute('id'); ml.id='manifestLink'; }
+  ['#faviconLink','#appleIcon'].forEach(function(s){ var l=clone.querySelector(s); if(l){ l.removeAttribute('href'); l.removeAttribute('type'); } });
+  var bl=clone.querySelector('#brandLogo svg'); if(bl) bl.parentNode.removeChild(bl);
+  var cv=clone.querySelector('#confetti'); if(cv){ cv.removeAttribute('width'); cv.removeAttribute('height'); }
+  clone.querySelectorAll('.overlay.show').forEach(function(o){ o.classList.remove('show'); });
+  var sv=clone.querySelector('#sosView'); if(sv) sv.classList.remove('show');
+  clone.querySelectorAll('#game .bubble').forEach(function(b){ b.parentNode.removeChild(b); });
+  return '<!DOCTYPE html>\n'+clone.outerHTML;
+}
+$('downloadBtn').addEventListener('click', function(){
+  try{ downloadBlob(new Blob([standaloneHtml()],{type:'text/html;charset=utf-8'}), 'quit-smoking-app.html'); toast('Downloading quit-smoking-app.html…'); }
+  catch(e){ toast('Download not supported here — use the browser menu to save.'); }
+});
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt=e; $('installBtn').hidden=false; });
+$('installBtn').addEventListener('click', function(){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.finally(function(){ deferredPrompt=null; $('installBtn').hidden=true; }); } });
+$('tabAndroid').addEventListener('click', function(){ $('tabAndroid').classList.add('on'); $('tabIOS').classList.remove('on'); $('stepsAndroid').hidden=false; $('stepsIOS').hidden=true; });
+$('tabIOS').addEventListener('click', function(){ $('tabIOS').classList.add('on'); $('tabAndroid').classList.remove('on'); $('stepsAndroid').hidden=true; $('stepsIOS').hidden=false; });
+
+$('exportBtn').addEventListener('click', function(){
+  var data={app:'SmokeFree', exportedAt:new Date().toISOString(), state:S};
+  downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}), 'smokefree-backup-'+new Date().toISOString().slice(0,10)+'.json');
+  toast('Backup exported');
+});
+$('importBtn').addEventListener('click', function(){ $('importFile').value=''; $('importFile').click(); });
+$('importFile').addEventListener('change', function(){
+  var f=this.files && this.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){ try{ var o=JSON.parse(r.result); var st=o && o.state ? o.state : o; if(!st || typeof st!=='object' || st.quitStart===undefined) throw new Error('bad');
+      S=sanitize(st); save(); renderAll(); toast('Backup restored ✅'); }catch(e){ toast('That file is not a SmokeFree backup'); } };
+  r.readAsText(f);
+});
+$('resetBtn').addEventListener('click', function(){ openModal('resetModal'); });
+$('resetCancel').addEventListener('click', function(){ closeModal('resetModal'); });
+$('resetConfirm').addEventListener('click', function(){ S=defaults(); save(); closeModal('resetModal'); renderAll(); showView('home'); toast('All data reset'); });
+
+/* ---------- boot ---------- */
+renderAll();
+setInterval(function(){ var now=Date.now(); renderHome(now); if($('view-health').classList.contains('active')) renderHealth(now); if($('view-badges').classList.contains('active')) renderBadges(now); }, 1000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) renderAll(); });
+window.SmokeFree={ getState:function(){ return JSON.parse(JSON.stringify(S)); }, standaloneHtml:standaloneHtml };
+})();
+</script>
+</body>
+</html>
